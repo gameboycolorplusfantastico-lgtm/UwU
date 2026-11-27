@@ -1,0 +1,28 @@
+JUNGLE RUN 3D — versão de teste 2
+=================================
+Jogar no PC (precisa de internet na 1ª vez, o three.js vem de CDN):
+  1. Dentro desta pasta:  python3 -m http.server 8000
+  2. Abra  http://localhost:8000  no Chrome/Edge.
+  (Abrir o index.html com duplo clique NÃO funciona: o navegador bloqueia o carregamento dos .glb.)
+
+Personagens (assets/chars): Sonic, Niko Bellic, CJ, Monika, Natsuki, Sayori, Yuri.
+Todos têm esqueleto, mas nenhum veio com animação pronta, então o jogo anima os ossos por código
+(andar, correr, pular, agachar, ragdoll leve). Cada personagem só é carregado quando você escolhe.
+
+Controles
+  PC:      WASD andar | Shift correr | Espaço pular | C agachar | G cair (ragdoll) | R voltar ao início
+           mouse arrastar / setas = câmera | scroll = zoom | 1-7 ou Tab = personagens
+  Celular: joystick à esquerda (empurre até o fim para correr), PULAR / AGACHAR / CAIR à direita,
+           arraste a tela para girar a câmera, botão "Personagens" no topo.
+  Controle: analógicos, A pular, B agachar, Y cair, LB/RB troca, Start menu.
+  Quedas muito altas também derrubam o personagem (ragdoll).
+
+Virar programa de PC (.exe)
+  npm install && npm run dist        (Electron, já configurado em main.js)
+
+Virar APK
+  npm install @capacitor/core @capacitor/cli @capacitor/android
+  npx cap init JungleRun com.exemplo.junglerun --web-dir=.
+  npx cap add android && npx cap sync && npx cap open android
+  Antes disso, baixe o three.js para a pasta (vendor/) para funcionar sem internet.
+  Obs.: os modelos das 4 meninas têm ~7-9 MB cada; em celulares fracos podem pesar.

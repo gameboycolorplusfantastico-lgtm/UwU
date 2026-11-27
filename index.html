@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Jungle Run 3D</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden;background:#0b1a12;font-family:system-ui,sans-serif;color:#fff;
+    touch-action:none;user-select:none;-webkit-user-select:none}
+  canvas{display:block;width:100%;height:100%}
+  #loading{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0b1a12;z-index:50}
+  #bar{width:60%;max-width:320px;height:10px;background:#234;border-radius:6px;overflow:hidden;margin-top:14px}
+  #barfill{height:100%;width:0;background:#4ade80;transition:width .2s}
+  #hud{position:fixed;top:calc(8px + env(safe-area-inset-top));left:10px;font-size:14px;text-shadow:0 1px 3px #000;pointer-events:none}
+  #abbar{width:140px;height:8px;background:#0006;border-radius:5px;margin-top:4px;overflow:hidden}
+  #abfill{height:100%;width:100%;background:#fbbf24}
+  #menuBtn{position:fixed;top:calc(8px + env(safe-area-inset-top));right:10px;padding:10px 14px;border-radius:12px;border:0;
+    background:#000a;color:#fff;font-size:15px;z-index:10}
+  #menu{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:30}
+  #menu.open{display:flex}
+  #panel{background:#14231b;border-radius:16px;padding:16px;width:min(92vw,460px);max-height:92vh;overflow:auto}
+  #panel h2{margin:0 0 10px;font-size:18px}
+  .card{display:flex;align-items:center;gap:12px;padding:10px;margin:6px 0;border-radius:12px;background:#1f3a2c;border:2px solid transparent;cursor:pointer}
+  .card.sel{border-color:#4ade80}
+  .dot{width:34px;height:34px;border-radius:50%;flex:none}
+  .card small{display:block;opacity:.75}
+  .row{display:flex;align-items:center;gap:10px;margin:10px 0 0;font-size:14px}
+  .row input{flex:1}
+  .btn{margin-top:12px;width:100%;padding:12px;border:0;border-radius:10px;background:#4ade80;color:#032;font-weight:700;font-size:15px}
+  #toast{position:fixed;top:45%;left:50%;transform:translateX(-50%);background:#000b;padding:10px 16px;border-radius:10px;z-index:40;display:none}
+  .btn.alt{background:#334;color:#fff;margin-top:8px}
+  #touch{display:none}
+  body.touch #touch{display:block}
+  #stick{position:fixed;left:calc(18px + env(safe-area-inset-left));bottom:calc(22px + env(safe-area-inset-bottom));width:130px;height:130px;border-radius:50%;background:#fff2;border:2px solid #fff4;z-index:5}
+  #knob{position:absolute;left:35px;top:35px;width:60px;height:60px;border-radius:50%;background:#fff6}
+  .tb{position:fixed;width:74px;height:74px;border-radius:50%;border:2px solid #fff5;background:#fff3;color:#fff;font-size:13px;font-weight:700;z-index:5}
+  #bJump{right:calc(24px + env(safe-area-inset-right));bottom:calc(30px + env(safe-area-inset-bottom))}
+  #bCrouch{right:calc(108px + env(safe-area-inset-right));bottom:calc(50px + env(safe-area-inset-bottom))}
+  #bRag{right:calc(24px + env(safe-area-inset-right));bottom:calc(120px + env(safe-area-inset-bottom));background:#f8717155}
+  #help{position:fixed;bottom:8px;left:50%;transform:translateX(-50%);font-size:12px;opacity:.7;text-shadow:0 1px 2px #000;pointer-events:none;text-align:center}
+  body.touch #help{display:none}
+</style>
+</head>
+<body>
+<div id="loading"><div id="loadtxt">Carregando…</div><div id="bar"><div id="barfill"></div></div></div>
+<div id="hud"><div id="hname"></div><div id="hstate"></div></div>
+<button id="menuBtn">☰ Personagens</button>
+<div id="menu"><div id="panel">
+  <h2>Trocar de personagem</h2>
+  <div id="cards"></div>
+  <div class="row"><span>Tamanho</span><input id="sizeR" type="range" min="4" max="30" step="0.5" value="10"></div>
+  <div class="row"><span>Velocidade</span><input id="spdR" type="range" min="0.5" max="3" step="0.1" value="1"></div>
+  <button class="btn alt" id="resetBtn">Voltar ao início</button>
+  <button class="btn" id="closeBtn">Continuar jogando</button>
+</div></div>
+<div id="toast">Carregando personagem…</div>
+<div id="touch">
+  <div id="stick"><div id="knob"></div></div>
+  <button class="tb" id="bJump">PULAR</button>
+  <button class="tb" id="bCrouch">AGACHAR</button>
+  <button class="tb" id="bRag">CAIR</button>
+</div>
+<div id="help">WASD andar · Shift correr · Espaço pular · C agachar · G cair (ragdoll) · setas/mouse câmera · 1-7 ou Tab troca personagem · R reiniciar</div>
+<script type="importmap">
+{"imports":{
+ "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+ "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+}}
+</script>
+<script type="module" src="game.js"></script>
+</body>
+</html>
