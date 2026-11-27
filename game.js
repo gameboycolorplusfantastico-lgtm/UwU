@@ -30,7 +30,7 @@ renderer.setSize(innerWidth, innerHeight);
 document.body.prepend(renderer.domElement);
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x9ad8ff);
-const camera = new THREE.PerspectiveCamera(60, innerWidth/innerHeight, 0.5, 9000);
+const camera = new THREE.PerspectiveCamera(65, innerWidth/innerHeight, 0.1, 6000);
 scene.add(new THREE.HemisphereLight(0xffffff, 0x557766, 1.7));
 const sun = new THREE.DirectionalLight(0xffffff, 1.3); sun.position.set(300,600,200); scene.add(sun);
 addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix(); });
@@ -125,6 +125,9 @@ async function getChar(c){
   if (cache[c.id]) return cache[c.id];
   const gltf = await loader.loadAsync(`assets/chars/${c.file}.glb`);
   const obj = gltf.scene;
+  const junk = [];
+  obj.traverse(o => { if (o.isMesh && !o.isSkinnedMesh && /^Plane/i.test(o.name)) junk.push(o); });   // retângulo branco com texto
+  junk.forEach(o => o.parent.remove(o));
   obj.updateMatrixWorld(true);
   const rig = new Rig(obj, c.rig);                       // captura a pose de repouso antes de escalar
   const box = new THREE.Box3().setFromObject(obj), size = box.getSize(new THREE.Vector3());
@@ -139,7 +142,7 @@ async function getChar(c){
 /* ================= JOGADOR ================= */
 const player = new THREE.Group(); scene.add(player);
 let current = null, cur = null;
-let H = 10, speedMul = 1;
+let H = 2, speedMul = 1;
 const st = { vy:0, grounded:false, yaw:0, t:0, coyote:0, safeT:0 };
 const vel = new THREE.Vector3();
 const spawn = new THREE.Vector3(), lastSafe = new THREE.Vector3();
@@ -170,12 +173,16 @@ async function setChar(c){
   if (cur) player.remove(cur.holder);
   current = c; cur = data; player.add(cur.holder);
   $('hname').textContent = c.name + (cur.rig.ok ? '' : '  (rig incompleto)');
+  if (DEBUG){ if (dbgHelper) scene.remove(dbgHelper); dbgHelper = new THREE.SkeletonHelper(cur.obj); scene.add(dbgHelper); $('hname').textContent += `  [debug: ossos faltando ${cur.rig.missing}]`; }
 }
 
 /* ================= INPUT ================= */
 const keys = {};
 const inp = { jump:false, crouchT:false, rag:false };
-let camYaw = 0, camPitch = .45, camDist = 5, menuOpen = false, crouchToggle = false;
+let camYaw = 0, camPitch = .25, camDist = 2.6, camD = 2.6*2, menuOpen = false, crouchToggle = false;
+const DEBUG = /debug=1/.test(location.search); let dbgHelper = null;
+const CAMS = [{ d:2.6, p:.25, sh:.38, name:'perto' }, { d:5.5, p:.4, sh:.12, name:'longe' }]; let camMode = 0;
+function cycleCam(){ camMode = (camMode+1)%CAMS.length; camDist = CAMS[camMode].d; camPitch = CAMS[camMode].p; $('camBtn').textContent = 'Câmera: ' + CAMS[camMode].name; }
 addEventListener('keydown', e => {
   if (e.repeat) return; keys[e.code] = true;
   if (e.code==='Space'){ inp.jump = true; e.preventDefault(); }
@@ -183,6 +190,7 @@ addEventListener('keydown', e => {
   if (e.code==='Escape' && menuOpen) toggleMenu(false);
   if (e.code==='KeyR') respawn(false);
   if (e.code==='KeyG') inp.rag = true;
+  if (e.code==='KeyV') cycleCam();
   if (/^Digit[1-7]$/.test(e.code)) setChar(CHARS[+e.code.slice(5)-1]);
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
@@ -192,7 +200,7 @@ cv.addEventListener('pointermove', e => { if (!drag || drag.id!==e.pointerId) re
   camYaw -= (e.clientX-drag.x)*0.006; camPitch = clamp(camPitch + (e.clientY-drag.y)*0.005, .05, 1.3); drag.x = e.clientX; drag.y = e.clientY; });
 const endDrag = e => { if (drag && drag.id===e.pointerId) drag = null; };
 cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
-cv.addEventListener('wheel', e => { camDist = clamp(camDist + e.deltaY*0.004, 2.5, 14); }, { passive:true });
+cv.addEventListener('wheel', e => { camDist = clamp(camDist + e.deltaY*0.004, 1.2, 10); }, { passive:true });
 
 const stick = $('stick'), knob = $('knob'); let stickId = null, sx = 0, sy = 0;
 function stickMove(e){ const r = stick.getBoundingClientRect(), Rr = r.width/2;
@@ -230,6 +238,7 @@ CHARS.forEach(c => {
   cardsEl.appendChild(el);
 });
 $('menuBtn').addEventListener('click', () => toggleMenu());
+$('camBtn').addEventListener('click', cycleCam);
 $('closeBtn').addEventListener('click', () => toggleMenu(false));
 $('resetBtn').addEventListener('click', () => { respawn(false); toggleMenu(false); });
 $('sizeR').addEventListener('input', e => { H = +e.target.value; });
@@ -296,7 +305,7 @@ function update(dt){
 
   const wantCrouch = !rag.on && (keys.KeyC || keys.ControlLeft || crouchToggle || pad.crouch);
   const wantRun = (keys.ShiftLeft || keys.ShiftRight || inMag > 0.75) && !wantCrouch;
-  const jumpV = Math.sqrt(2*H*45*H*2.2), g = H*45;
+  const g = H*30, jumpV = Math.sqrt(2*g*H*1.5);
 
   if (inp.rag){ startRagdoll(); inp.rag = false; }
   const control = !rag.on && rag.w < 0.3;
@@ -323,7 +332,7 @@ function update(dt){
   const gh = ray.intersectObjects(groundMeshes, false)[0], was = st.grounded;
   if (gh && st.vy <= 0 && player.position.y <= gh.point.y + snap + 0.01){
     player.position.y = gh.point.y; st.vy = 0; st.grounded = true; st.coyote = 0.12;
-    if (!was && impact < -H*34) startRagdoll();                  // queda alta -> tombo
+    if (!was && impact < -H*24) startRagdoll();                  // queda alta -> tombo
     if (st.t - st.safeT > 0.5){ lastSafe.copy(player.position); st.safeT = st.t; }
   } else { st.grounded = false; st.coyote = was ? 0.12 : Math.max(0, st.coyote - dt); }
   if (player.position.y < spawn.y - 900) respawn(true);
@@ -369,10 +378,17 @@ function update(dt){
     $('hstate').textContent = rag.on ? 'ragdoll' : !st.grounded ? 'no ar' : wantCrouch ? 'agachado' : spd > H*3 ? 'correndo' : spd > H*0.4 ? 'andando' : '';
   }
 
-  // câmera
-  const D = H*camDist, tgt = tmp.set(player.position.x, player.position.y + H*1.3, player.position.z);
-  const cp = new THREE.Vector3(tgt.x + Math.sin(camYaw)*Math.cos(camPitch)*D, tgt.y + Math.sin(camPitch)*D, tgt.z + Math.cos(camYaw)*Math.cos(camPitch)*D);
-  camera.position.lerp(cp, Math.min(1, dt*10)); camera.lookAt(tgt);
+  // câmera (ombro, estilo GTA / Fortnite) com colisão
+  const C = CAMS[camMode], sh = camDist < 4 ? C.sh : 0.12;
+  const pivot = new THREE.Vector3(player.position.x, player.position.y + H*(0.85 + 0.6*(1 - A.crouch*0.35)), player.position.z).addScaledVector(rgt, H*sh);
+  const dirCam = new THREE.Vector3(Math.sin(camYaw)*Math.cos(camPitch), Math.sin(camPitch), Math.cos(camYaw)*Math.cos(camPitch));
+  let D = H*camDist;
+  ray.set(pivot, dirCam); ray.far = D;
+  const ch = ray.intersectObjects(groundMeshes, false)[0];
+  if (ch) D = Math.max(H*0.5, ch.distance - H*0.25);
+  camD = D < camD ? D : camD + (D - camD)*Math.min(1, dt*4);
+  const cp = pivot.clone().addScaledVector(dirCam, camD);
+  camera.position.lerp(cp, Math.min(1, dt*20)); camera.lookAt(pivot);
 }
 
 let last = performance.now();

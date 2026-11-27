@@ -49,8 +49,9 @@
 <div id="menu"><div id="panel">
   <h2>Trocar de personagem</h2>
   <div id="cards"></div>
-  <div class="row"><span>Tamanho</span><input id="sizeR" type="range" min="4" max="30" step="0.5" value="10"></div>
+  <div class="row"><span>Tamanho</span><input id="sizeR" type="range" min="0.5" max="12" step="0.1" value="2"></div>
   <div class="row"><span>Velocidade</span><input id="spdR" type="range" min="0.5" max="3" step="0.1" value="1"></div>
+  <button class="btn alt" id="camBtn">Câmera: perto</button>
   <button class="btn alt" id="resetBtn">Voltar ao início</button>
   <button class="btn" id="closeBtn">Continuar jogando</button>
 </div></div>
@@ -61,7 +62,7 @@
   <button class="tb" id="bCrouch">AGACHAR</button>
   <button class="tb" id="bRag">CAIR</button>
 </div>
-<div id="help">WASD andar · Shift correr · Espaço pular · C agachar · G cair (ragdoll) · setas/mouse câmera · 1-7 ou Tab troca personagem · R reiniciar</div>
+<div id="help">WASD andar · Shift correr · Espaço pular · C agachar · G cair (ragdoll) · setas/mouse câmera · V câmera · 1-7 ou Tab troca personagem · R reiniciar</div>
 <script type="importmap">
 {"imports":{
  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
